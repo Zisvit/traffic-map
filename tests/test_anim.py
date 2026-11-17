@@ -237,6 +237,17 @@ def test_an_update_below_the_rate_threshold_does_not_spawn():
     assert a.comets == []
 
 
+def test_an_update_at_five_kibibytes_spawns():
+    """An ordinary flow is worth a comet now."""
+    a = Animator()
+    a.anchor = ANCHOR
+    a.handle_event(
+        Updated(flow=flow(tx_rate=5 * 1024, rx_rate=0.0), dtx=5 * 1024, drx=0),
+        now=0.0,
+    )
+    assert len(a.comets) == 1
+
+
 def test_an_update_over_the_rate_threshold_spawns():
     a = Animator()
     a.anchor = ANCHOR
@@ -266,8 +277,8 @@ def test_an_update_at_the_rate_threshold_does_not_spawn():
     assert a.comets == []
 
 
-def test_the_rate_threshold_is_thirty_two_kibibytes():
-    assert MIN_SPAWN_RATE == 32 * 1024
+def test_the_rate_threshold_is_four_kibibytes():
+    assert MIN_SPAWN_RATE == 4 * 1024
 
 
 def test_the_second_update_within_the_cooldown_does_not_spawn():

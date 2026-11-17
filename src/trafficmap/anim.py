@@ -136,8 +136,9 @@ STYLE_PULSE_DIM = 8
 STYLE_PULSE = 9
 
 #: Rate a flow must exceed before a comet is spawned for it, in bytes
-#: per second: 32 KiB/s.
-MIN_SPAWN_RATE = 32 * 1024
+#: per second: 4 KiB/s.  An ordinary connection is worth a comet; the
+#: cooldown and the limit on live comets keep the map calm.
+MIN_SPAWN_RATE = 4 * 1024
 
 #: Shortest time between two comets of the same flow, in seconds.
 SPAWN_COOLDOWN = 0.3
