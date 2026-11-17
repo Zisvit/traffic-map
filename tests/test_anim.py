@@ -11,6 +11,7 @@ from trafficmap.anim import (
     MAX_COMETS,
     MAX_PULSES,
     MIN_SPAWN_RATE,
+    PATH_SAMPLES,
     PEER_TTL,
     PULSE_BIG_BYTES,
     PULSE_TTL,
@@ -132,9 +133,9 @@ def test_the_head_of_a_new_comet_is_at_the_start_of_its_route():
 
 def test_the_trail_grows_with_time():
     c = Comet(great_circle((0, 0), (0, 90), 20), born=0.0, ttl=1.0)
-    assert len(c.trail(0.0)) == 1
-    assert len(c.trail(0.5)) == 10
-    assert len(c.trail(1.0)) == 12
+    assert len(c.trail(0.0, length=12)) == 1
+    assert len(c.trail(0.5, length=12)) == 10
+    assert len(c.trail(1.0, length=12)) == 12
 
 
 def test_the_trail_is_capped_at_the_wanted_length():
@@ -425,9 +426,10 @@ def test_the_animator_refuses_an_impossible_limit():
         Animator(trail_length=0)
 
 
-def test_the_default_limit_is_two_hundred_comets():
-    assert MAX_COMETS == 200
-    assert TRAIL_LENGTH == 12
+def test_the_default_trail_is_a_quarter_of_the_path():
+    c = Comet(great_circle((0, 0), (0, 90), PATH_SAMPLES), born=0.0, ttl=1.0)
+    assert TRAIL_LENGTH == PATH_SAMPLES // 4
+    assert len(c.trail(1.0)) == TRAIL_LENGTH == 40
 
 
 def test_draw_marks_the_head_of_a_comet_with_style_six():

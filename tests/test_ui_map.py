@@ -885,6 +885,36 @@ def test_the_filter_hides_the_comets_of_the_other_processes():
     assert styles_on(canvas) == {STYLE_ANCHOR}
 
 
+def test_a_comet_has_a_visible_gradient_tail():
+    """The tail covers a quarter of the route, not a single cell."""
+    animator = Animator()
+    animator.anchor = ANCHOR
+    path = great_circle(
+        (ANCHOR.lat, ANCHOR.lon),
+        (FAR_PEER.lat, FAR_PEER.lon),
+        animator.trail_length * 4,
+    )
+    animator.spawn("out", path, now=0.0)
+    map_ = make_map(ANCHOR, 1)
+    canvas = Canvas(map_.canvas.width, map_.canvas.height)
+    animator.draw(canvas, map_.viewport(), 0.6)
+
+    styles = styles_on(canvas)
+    assert {
+        STYLE_TRAIL_DIM,
+        STYLE_TRAIL_MID,
+        STYLE_TRAIL_BRIGHT,
+        STYLE_COMET_HEAD,
+    } <= styles
+    trail_cells = sum(
+        1
+        for row in canvas.cell_styles()
+        for style in row
+        if style in (STYLE_TRAIL_DIM, STYLE_TRAIL_MID, STYLE_TRAIL_BRIGHT)
+    )
+    assert trail_cells >= 8
+
+
 def test_the_head_of_a_new_incoming_comet_is_cyan():
     """The head of a comet that comes in is cyan, even when it is born.
 

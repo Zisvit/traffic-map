@@ -159,15 +159,6 @@ PULSE_FADE = 0.55
 #: bytes: 8 KiB in one poll.
 PULSE_BIG_BYTES = 8 * 1024
 
-#: Number of points of the tail of a comet.
-TRAIL_LENGTH = 12
-
-#: Greatest number of comets that live at the same time.
-MAX_COMETS = 200
-
-#: Greatest number of pulses that live at the same time.
-MAX_PULSES = 400
-
 #: Number of samples of the great circle a comet flies along.
 #:
 #: The samples are the points the head of the comet walks through, so
@@ -175,6 +166,17 @@ MAX_PULSES = 400
 #: frame: a coarse path makes the comet hop over the map instead of
 #: sliding over it.
 PATH_SAMPLES = 160
+
+#: Number of points of the tail of a comet.  A quarter of the route is
+#: long enough to read as a gradient on the world map; twelve points
+#: out of 160 were only one or two cells.
+TRAIL_LENGTH = PATH_SAMPLES // 4
+
+#: Greatest number of comets that live at the same time.
+MAX_COMETS = 200
+
+#: Greatest number of pulses that live at the same time.
+MAX_PULSES = 400
 
 
 class Comet:
