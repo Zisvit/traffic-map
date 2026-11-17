@@ -498,9 +498,9 @@ def test_animator_caps_comets():
 ```
 
 - [ ] **Step 2: Реализовать** `Comet.head(now)` (индекс по `t`, clip), `trail`
-  (12 точек назад), `expired`, `Animator.spawn/prune/draw(canvas, viewport, now)`,
+  (40 точек назад (четверть дуги)), `expired`, `Animator.spawn/prune/draw(canvas, viewport, now)`,
   `Peer` с TTL 10 с. Политика спавна: `Opened` → 1 комета; `Updated` →
-  комета при `rate > 32 КБ/с`, не чаще одной на флоу за 300 мс; направление по
+  комета при `rate > 4 КБ/с`, не чаще одной на флоу за 300 мс; направление по
   большему из `dtx`/`drx`. Лимит 200 комет, старые вытесняются. `draw` кладёт
   голову стилем 6, след — 5/3/2 по возрасту, пиров — стилем 4, anchor — 7.
 
