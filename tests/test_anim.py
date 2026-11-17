@@ -427,6 +427,7 @@ def test_the_animator_refuses_an_impossible_limit():
 
 
 def test_the_default_trail_is_a_quarter_of_the_path():
+    assert MAX_COMETS == 200
     c = Comet(great_circle((0, 0), (0, 90), PATH_SAMPLES), born=0.0, ttl=1.0)
     assert TRAIL_LENGTH == PATH_SAMPLES // 4
     assert len(c.trail(1.0)) == TRAIL_LENGTH == 40

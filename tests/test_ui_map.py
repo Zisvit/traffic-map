@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 
 from trafficmap.anim import (
+    PATH_SAMPLES,
     STYLE_ANCHOR,
     STYLE_COMET_HEAD,
     STYLE_LAND,
@@ -892,7 +893,7 @@ def test_a_comet_has_a_visible_gradient_tail():
     path = great_circle(
         (ANCHOR.lat, ANCHOR.lon),
         (FAR_PEER.lat, FAR_PEER.lon),
-        animator.trail_length * 4,
+        PATH_SAMPLES,
     )
     animator.spawn("out", path, now=0.0)
     map_ = make_map(ANCHOR, 1)
