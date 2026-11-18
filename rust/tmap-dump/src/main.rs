@@ -36,7 +36,7 @@ struct Cli {
     mock: Option<PathBuf>,
 
     /// How to read the traffic: pcap or ss
-    #[arg(long, default_value = "pcap")]
+    #[arg(long, default_value = "ss")]
     capture: String,
 
     /// Collector interval in milliseconds
