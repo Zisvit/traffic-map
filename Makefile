@@ -1,38 +1,40 @@
-PY := .venv/bin/python
-PIP := .venv/bin/pip
+BIN := rust/target/release/tmap
+DUMP := rust/target/release/tmap-dump
 
-venv:
-	python3 -m venv .venv
-	$(PIP) install -U pip
-	$(PIP) install -e '.[dev]'
-
-assets:
-	$(PY) scripts/fetch_assets.py
+build:
+	cd rust && cargo build --release --workspace
 
 test:
-	.venv/bin/pytest
+	cd rust && cargo test --workspace
 
 lint:
-	$(PY) -m compileall -q src scripts
+	cd rust && cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings
 
 check: lint test
 
-run:
-	$(PY) -m trafficmap
+assets:
+	bash scripts/fetch_assets.sh
 
-snapshot:
-	$(PY) -m trafficmap --mock tests/fixtures/mock.jsonl --snapshot /tmp/tmap.txt --frames 30
+run: build
+	$(BIN)
 
-rust-build:
-	cd rust && cargo build --workspace
+snapshot: build
+	$(BIN) --mock rust/testdata/mock.jsonl --snapshot /tmp/tmap.txt --frames 30
 
-rust-test:
-	cd rust && cargo test --workspace
+parity:
+	cd rust && cargo test -p tmap-dump -p tmap-tui --test parity
 
-rust-parity: rust-build
-	$(PY) scripts/parity.py
+bench:
+	cd rust && cargo run --release -p tmap-bench
 
-rust-snapshot-parity: rust-build
-	$(PY) scripts/parity_snapshot.py
+# Aliases kept for the commands used during the port.
+rust-build: build
+rust-test: test
+rust-parity: parity
+rust-snapshot-parity: parity
 
-.PHONY: venv assets test lint check run snapshot rust-build rust-test rust-parity rust-snapshot-parity
+install: build
+	install -m 0755 $(BIN) /usr/local/bin/tmap
+	install -m 0755 $(DUMP) /usr/local/bin/tmap-dump
+
+.PHONY: build test lint check assets run snapshot parity bench rust-build rust-test rust-parity rust-snapshot-parity install
