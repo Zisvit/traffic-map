@@ -1,0 +1,23 @@
+# Юнит systemd для headless-дампа карты трафика.
+#
+# В отличие от trafficmap.service, TTY не нужен: программа пишет поток
+# событий в JSONL, а не рисует карту в curses.
+
+[Unit]
+Description=Traffic map JSONL dump
+Documentation=file:///opt/traffic-map/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/traffic-map
+ExecStart=/opt/traffic-map/.venv/bin/tmap --dump /var/log/trafficmap.jsonl
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
