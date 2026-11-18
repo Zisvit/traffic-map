@@ -116,7 +116,7 @@ class FakeScreen:
 
 def test_a_shorter_status_line_clears_the_tail_of_the_old_one(monkeypatch):
     """The coordinates of a zoom do not stay after the whole world returns."""
-    monkeypatch.setattr("trafficmap.ui._attr", lambda colour: 0)
+    monkeypatch.setattr("trafficmap.ui_style._attr", lambda colour: 0)
     screen = FakeScreen(5, 30)
     zoomed = _Frame(
         cols=30,
