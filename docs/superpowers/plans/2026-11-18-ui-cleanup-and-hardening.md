@@ -414,7 +414,7 @@ Commit with `feat: add a headless dump systemd unit`.
 
 Create `scripts/benchmark.py` that:
 1. Builds a `Config` with the real assets and `--anchor 56.8587,35.9176` semantics (set `cfg.anchor` directly).
-2. Creates a `_State` and a `_Map` at `SNAPSHOT_COLS × SNAPSHOT_ROWS`, sets `map_.zoom = ZOOM_PRESETS[12]`.
+2. Creates a `_State` and a `_Map` at `SNAPSHOT_COLS × SNAPSHOT_ROWS`, sets `map_.zoom = ZOOM_PRESETS[3]` — that preset is the ×12 zoom; key `12` does not exist.
 3. Spawns 200 comets along 200 distinct great-circle routes from the anchor to fixed remote points, with `now=0.0` and staggered birth times so they are all alive at `now=0.6`.
 4. Calls `_render(map_, state, 0.6, state.stats)` 300 times and records `time.perf_counter()` deltas.
 5. Prints `mean`, `median`, and `p95` in milliseconds with two decimals.
