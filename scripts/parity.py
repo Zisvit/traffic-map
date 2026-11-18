@@ -79,15 +79,16 @@ def _equal(a: Any, b: Any) -> bool:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seconds", type=float, default=1.5)
+    parser.add_argument("--mock", type=Path, default=MOCK, help="recording to replay")
     args = parser.parse_args()
 
     for program in (PYTHON_DUMP, RUST_DUMP):
         if not program.exists():
             raise SystemExit(f"missing program: {program}")
-    if not MOCK.exists():
-        raise SystemExit(f"missing fixture: {MOCK}")
+    if not args.mock.exists():
+        raise SystemExit(f"missing fixture: {args.mock}")
 
-    common = ["--mock", str(MOCK), "--capture", "ss", "--poll-ms", "50", "--no-anchor"]
+    common = ["--mock", str(args.mock), "--capture", "ss", "--poll-ms", "50", "--no-anchor"]
     outputs = [Path(os.environ.get("TMPDIR", "/tmp")) / f"tmap-parity-{name}.jsonl" for name in ("python", "rust")]
     _run([str(PYTHON_DUMP), *common], outputs[0], args.seconds)
     _run([str(RUST_DUMP), *common], outputs[1], args.seconds)
