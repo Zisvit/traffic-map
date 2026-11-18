@@ -1,0 +1,11 @@
+[package]
+name = "tmap-bench"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tmap-core.workspace = true
+tmap-geo.workspace = true
+tmap-io.workspace = true
+tmap-tui.workspace = true

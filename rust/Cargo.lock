@@ -619,6 +619,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tmap-bench"
+version = "0.1.0"
+dependencies = [
+ "tmap-core",
+ "tmap-geo",
+ "tmap-io",
+ "tmap-tui",
+]
+
+[[package]]
 name = "tmap-core"
 version = "0.1.0"
 dependencies = [
