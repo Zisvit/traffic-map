@@ -7,6 +7,8 @@
 //! other `&mut self` state.
 
 use std::collections::{HashMap, HashSet, VecDeque};
+
+use indexmap::IndexMap;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use crate::{Flow, FlowEvent, Geo, GeoLookup, SocketRow, Stats};
@@ -422,7 +424,7 @@ impl FlowTable {
     /// Return what the map shows about the traffic.
     pub fn stats(&self) -> Stats {
         let mut totals_by_label: HashMap<String, f64> = HashMap::new();
-        let mut countries: HashMap<String, usize> = HashMap::new();
+        let mut countries: IndexMap<String, usize> = IndexMap::new();
         let mut peers: HashSet<String> = HashSet::new();
         let mut tx_rate = 0.0f64;
         let mut rx_rate = 0.0f64;

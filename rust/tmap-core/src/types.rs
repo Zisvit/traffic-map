@@ -1,8 +1,8 @@
 //! Shared data model, ported from the Python dataclasses.
 
-use std::collections::HashMap;
 use std::path::PathBuf;
 
+use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 
 /// The place of one IP address (`geo.Geo`).
@@ -83,7 +83,8 @@ pub struct Stats {
     pub rx_rate: f64,
     pub flows: usize,
     pub peers: usize,
-    pub countries: HashMap<String, usize>,
+    /// Countries in first-seen order, like Python's `Counter`.
+    pub countries: IndexMap<String, usize>,
     pub top: Vec<(String, f64)>,
     pub local: usize,
     pub unknown: usize,
