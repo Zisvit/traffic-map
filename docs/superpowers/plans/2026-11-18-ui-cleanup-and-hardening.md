@@ -78,6 +78,7 @@ Delete the moved definitions from `ui.py` and add immediately after its existing
 from trafficmap.ui_const import (
     _EDGE_ARROWS,
     BORDER_MIN_ZOOM,
+    BORDERS_NAME,
     CITIES_NAME,
     COUNTRIES_NAME,
     HELP_LINES,
