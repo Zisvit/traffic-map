@@ -180,6 +180,7 @@ pub struct Config {
     pub poll_ms: u64,
     pub capture: String,
     pub iface: String,
+    pub pcap_file: Option<PathBuf>,
     pub city_db: PathBuf,
     pub asn_db: Option<PathBuf>,
     pub land_geojson: PathBuf,

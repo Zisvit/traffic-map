@@ -16,6 +16,7 @@ use tmap_core::config::{default_config, parse_anchor};
 use tmap_core::{Config, Flow, FlowEvent, GeoLookup, SocketRow};
 use tmap_geo::GeoResolver;
 use tmap_io::mock::MockCollector;
+use tmap_io::PcapCollector;
 use tmap_io::ss::parse_sockets;
 
 static STOP: AtomicBool = AtomicBool::new(false);
@@ -36,8 +37,16 @@ struct Cli {
     mock: Option<PathBuf>,
 
     /// How to read the traffic: pcap or ss
-    #[arg(long, default_value = "ss")]
+    #[arg(long, default_value = "pcap")]
     capture: String,
+
+    /// Interface to capture on; empty means the route to the internet
+    #[arg(long, default_value = "")]
+    iface: String,
+
+    /// Read packets from a file instead of capturing live
+    #[arg(long)]
+    pcap_file: Option<PathBuf>,
 
     /// Collector interval in milliseconds
     #[arg(long, default_value_t = 1000)]
@@ -88,6 +97,8 @@ fn run(cli: Cli) -> Result<(), String> {
         return Err(format!("capture must be one of pcap, ss, got {:?}", cli.capture));
     }
     cfg.capture = cli.capture.clone();
+    cfg.iface = cli.iface;
+    cfg.pcap_file = cli.pcap_file;
     if let Some(path) = cli.city_db {
         cfg.city_db = path;
     }
@@ -163,12 +174,14 @@ fn run(cli: Cli) -> Result<(), String> {
 enum Source {
     Mock(MockCollector),
     Ss,
+    Pcap(PcapCollector),
 }
 
 impl Source {
     fn rows(&self) -> Result<Vec<SocketRow>, String> {
         match self {
             Source::Mock(collector) => collector.poll(),
+            Source::Pcap(collector) => collector.poll(),
             Source::Ss => {
                 let output = Command::new("ss")
                     .args(["-H", "-p", "-n", "-t", "-u", "-i"])
@@ -190,7 +203,7 @@ fn make_collector(cfg: &Config) -> Result<Source, String> {
     if cfg.capture == "ss" {
         return Ok(Source::Ss);
     }
-    Err("pcap capture is not available in the Rust port yet; use --capture ss".to_owned())
+    Ok(Source::Pcap(PcapCollector::new(&cfg.iface, cfg.pcap_file.as_deref(), None)?))
 }
 
 /// The JSON objects that describe one event, as in `dump._records`.

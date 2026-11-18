@@ -13,10 +13,12 @@ pub struct Cli {
     pub fps: u32,
     #[arg(long, default_value_t = 1000)]
     pub poll_ms: u64,
-    #[arg(long, default_value = "ss")]
+    #[arg(long, default_value = "pcap")]
     pub capture: String,
     #[arg(long, default_value = "")]
     pub iface: String,
+    #[arg(long)]
+    pub pcap_file: Option<PathBuf>,
     #[arg(long)]
     pub city_db: Option<PathBuf>,
     #[arg(long)]
@@ -51,6 +53,7 @@ impl Cli {
         cfg.poll_ms = self.poll_ms;
         cfg.capture = parse_capture(&self.capture)?;
         cfg.iface = self.iface.clone();
+        cfg.pcap_file = self.pcap_file.clone();
         if let Some(path) = &self.city_db {
             cfg.city_db = path.clone();
         }

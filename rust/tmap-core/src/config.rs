@@ -43,6 +43,7 @@ pub fn default_config() -> Config {
         poll_ms: 1000,
         capture: "pcap".to_owned(),
         iface: String::new(),
+        pcap_file: None,
         city_db: assets.join("dbip-city-lite.mmdb"),
         asn_db: Some(assets.join("dbip-asn-lite.mmdb")),
         land_geojson: assets.join("land.geojson"),
