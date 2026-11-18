@@ -2,10 +2,12 @@
 
 pub mod mock;
 pub mod pcap;
+pub mod pcap_collector;
 pub mod ss;
 
 pub use mock::{decode_ticks, MockCollector};
 pub use pcap::{parse_packet_line, FIELDS};
+pub use pcap_collector::{default_interface, local_addresses, PcapCollector};
 pub use ss::parse_sockets;
 
 use tmap_core::SocketRow;
