@@ -2,6 +2,10 @@
 #
 # В отличие от trafficmap.service, TTY не нужен: программа пишет поток
 # событий в JSONL, а не рисует карту в curses.
+#
+# Перед установкой юнита соберите бинарник:
+#   cd /opt/traffic-map/rust && cargo build --release --workspace
+# Порт на Rust пока читает сокеты через `ss`; захват pcap не реализован.
 
 [Unit]
 Description=Traffic map JSONL dump
@@ -13,7 +17,7 @@ Wants=network-online.target
 Type=simple
 User=root
 WorkingDirectory=/opt/traffic-map
-ExecStart=/opt/traffic-map/.venv/bin/tmap --dump /var/log/trafficmap.jsonl
+ExecStart=/opt/traffic-map/rust/target/release/tmap-dump --dump /var/log/trafficmap.jsonl
 Restart=on-failure
 RestartSec=5
 StandardOutput=journal

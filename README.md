@@ -343,13 +343,21 @@ land_geojson = "assets/land.geojson"
 
 Каталог `rust/` — Cargo workspace с крейтами `tmap-core` (чистая логика),
 `tmap-geo` (GeoIP), `tmap-io` (парсеры коллекторов) и `tmap-dump` (headless-дамп).
-Python-версия остаётся эталоном поведения; фаза 2 добавит TUI на ratatui.
+Python-версия остаётся эталоном поведения: оба дампа и оба `--snapshot`
+совпадают на фикстурах байт-в-байт (кроме времени опроса в дампе).
+Фаза 2 завершена: живая карта работает на ratatui, CLI конвертирован.
 
 ```
-make rust-build     # cargo build --workspace
-make rust-test      # cargo test --workspace
-make rust-parity    # сравнить вывод Rust и Python на tests/fixtures/mock.jsonl
+make rust-build              # cargo build --workspace
+make rust-test               # cargo test --workspace (389 тестов)
+make rust-parity             # сравнить дамп Rust и Python на mock.jsonl
+make rust-snapshot-parity    # сравнить текст кадра на mock.jsonl и low_traffic.jsonl
 ```
+
+Ограничение порта: захват пакетов (`--capture pcap`) пока не реализован —
+используется режим `ss`, который теперь выбран по умолчанию. Юниты systemd
+указывают на `/opt/traffic-map/rust/target/release/tmap` и `tmap-dump`;
+перед установкой нужно выполнить `cargo build --release --workspace`.
 
 ## Атрибуция
 

@@ -6,6 +6,10 @@
 # только если у вас есть консоль: тогда раскомментируйте TTYPath
 # (например, /dev/tty1) и запускайте на первой виртуальной консоли.
 #
+# Перед установкой юнита соберите бинарник:
+#   cd /opt/traffic-map/rust && cargo build --release --workspace
+# Порт на Rust пока читает сокеты через `ss`; захват pcap не реализован.
+#
 #   systemctl daemon-reload
 #   systemctl enable --now trafficmap.service
 
@@ -21,7 +25,7 @@ Type=simple
 # ss показывает только собственные сокеты пользователя.
 User=root
 WorkingDirectory=/opt/traffic-map
-ExecStart=/opt/traffic-map/.venv/bin/tmap
+ExecStart=/opt/traffic-map/rust/target/release/tmap
 Restart=on-failure
 RestartSec=5
 Environment=TERM=xterm-256color
