@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["tmap-core", "tmap-geo", "tmap-io", "tmap-dump"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+tmap-core = { path = "tmap-core" }
+tmap-geo = { path = "tmap-geo" }
+tmap-io = { path = "tmap-io" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
