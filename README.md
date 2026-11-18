@@ -334,6 +334,22 @@ land_geojson = "assets/land.geojson"
   спецификация: компоненты, форматы данных, отказоустойчивость, ограничения.
 - [План работ](docs/superpowers/plans/2026-10-21-traffic-map.md) — как программа
   собиралась по шагам.
+- [Дизайн порта на Rust](docs/superpowers/specs/2026-11-18-rust-port-design.md) —
+  архитектура workspace и этапы перевода.
+- [План фазы 1 порта](docs/superpowers/plans/2026-11-18-rust-port-phase1.md) —
+  крейты, критерии готовности и шаги реализации.
+
+### Порт на Rust
+
+Каталог `rust/` — Cargo workspace с крейтами `tmap-core` (чистая логика),
+`tmap-geo` (GeoIP), `tmap-io` (парсеры коллекторов) и `tmap-dump` (headless-дамп).
+Python-версия остаётся эталоном поведения; фаза 2 добавит TUI на ratatui.
+
+```
+make rust-build     # cargo build --workspace
+make rust-test      # cargo test --workspace
+make rust-parity    # сравнить вывод Rust и Python на tests/fixtures/mock.jsonl
+```
 
 ## Атрибуция
 
