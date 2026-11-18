@@ -12,7 +12,7 @@ use tmap_core::anim::{Animator, Comet, STYLE_LAND};
 use tmap_core::braille::Canvas;
 use tmap_core::places::{self, COUNTRY_MIN_ZOOM};
 use tmap_core::projection::project;
-use tmap_core::{Burst, Config, Geo, Label, Place, Viewport};
+use tmap_core::{Burst, Geo, Label, Place, Viewport};
 
 use crate::{panels, MapView, State};
 
@@ -435,7 +435,8 @@ fn blocked_cells(
 }
 
 /// The optional country and city files, next to the land polygons.
-fn load_places(cfg: &Config) -> (Vec<Place>, Vec<Place>) {
+#[cfg(test)]
+fn load_places(cfg: &tmap_core::Config) -> (Vec<Place>, Vec<Place>) {
     let Some(directory) = cfg.land_geojson.parent() else {
         return (Vec::new(), Vec::new());
     };
@@ -462,11 +463,12 @@ fn place_overlays(
     cols: usize,
     map_height: usize,
     blocked: &HashSet<(usize, usize)>,
+    countries: &[Place],
+    cities: &[Place],
 ) -> Vec<(usize, usize, String, u8)> {
     if !state.show_labels || zoom < COUNTRY_MIN_ZOOM {
         return Vec::new();
     }
-    let (countries, cities) = load_places(&state.cfg);
     if countries.is_empty() && cities.is_empty() {
         return Vec::new();
     }
@@ -555,6 +557,7 @@ pub fn render(map: &mut MapView, state: &State, now: f64) -> Frame {
         &edges,
     );
 
+    let (countries, cities) = map.places();
     overlays.extend(place_overlays(
         state,
         &viewport,
@@ -562,6 +565,8 @@ pub fn render(map: &mut MapView, state: &State, now: f64) -> Frame {
         map.cols,
         map.map_height,
         &blocked,
+        &countries,
+        &cities,
     ));
     overlays.extend(anchors);
     overlays.extend(edges);
@@ -645,7 +650,7 @@ mod tests {
 
     use tmap_core::config::default_config;
     use tmap_core::projection::great_circle;
-    use tmap_core::{Flow, FlowEvent, Stats};
+    use tmap_core::{Config, Flow, FlowEvent, Stats};
 
     fn geo(ip: &str, lat: f64, lon: f64, country: &str, city: Option<&str>) -> Geo {
         Geo {
@@ -1047,17 +1052,17 @@ mod tests {
         let (countries, cities) = load_places(&state.cfg);
         assert!(countries.is_empty() && cities.is_empty());
         let blocked = HashSet::new();
-        assert!(place_overlays(&state, &zoom2_viewport(), 12.0, 80, 21, &blocked).is_empty());
+        assert!(place_overlays(&state, &zoom2_viewport(), 12.0, 80, 21, &blocked, &[], &[]).is_empty());
     }
 
     #[test]
     fn place_labels_need_zoom_and_the_switch() {
         let state = test_state();
         let blocked = HashSet::new();
-        assert!(place_overlays(&state, &zoom2_viewport(), 1.0, 80, 21, &blocked).is_empty());
+        assert!(place_overlays(&state, &zoom2_viewport(), 1.0, 80, 21, &blocked, &[], &[]).is_empty());
         let mut off = test_state();
         off.show_labels = false;
-        assert!(place_overlays(&off, &zoom2_viewport(), 12.0, 80, 21, &blocked).is_empty());
+        assert!(place_overlays(&off, &zoom2_viewport(), 12.0, 80, 21, &blocked, &[], &[]).is_empty());
     }
 
     // -- packet sparks (Python `_spawn_pulses`) ------------------------------

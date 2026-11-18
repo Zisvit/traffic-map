@@ -24,9 +24,10 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 use ratatui::Terminal;
 use tmap_core::flows::FlowTable;
-use tmap_core::{Config, Flow, FlowEvent, Geo, GeoLookup, SocketRow, Stats};
+use tmap_core::{Burst, Config, Flow, FlowEvent, Geo, GeoLookup, SocketRow, Stats};
 use tmap_geo::GeoResolver;
 use tmap_io::mock::MockCollector;
+use tmap_io::PcapCollector;
 use tmap_io::ss::parse_sockets;
 
 use crate::input::{handle_key, is_filter_key, zoom_at, ZOOM_STEP};
@@ -278,18 +279,19 @@ fn start_anchor_search(
 // The collector (Python `ui_collect`)
 // ---------------------------------------------------------------------------
 
-/// The source of socket rows of one frame.  Live `pcap` capture belongs to
-/// the Python program; the Rust port reads `ss` or a recording, just like the
-/// snapshot command does.
+/// The source of socket rows of one frame.  Live capture uses `tshark`, like
+/// the Python program; `ss` and recordings work without privileges.
 enum Source {
     Mock(MockCollector),
     Ss,
+    Pcap(PcapCollector),
 }
 
 impl Source {
     fn rows(&mut self) -> Result<Vec<SocketRow>, String> {
         match self {
             Source::Mock(collector) => collector.poll(),
+            Source::Pcap(collector) => collector.poll(),
             Source::Ss => {
                 let output = Command::new("ss")
                     .args(["-H", "-p", "-n", "-t", "-u", "-i"])
@@ -308,12 +310,20 @@ impl Source {
     fn clock(&self, started: Instant) -> f64 {
         match self {
             Source::Mock(collector) => collector.current_time(),
-            Source::Ss => started.elapsed().as_secs_f64(),
+            Source::Ss | Source::Pcap(_) => started.elapsed().as_secs_f64(),
         }
     }
 
     fn sockets_only(&self) -> bool {
         matches!(self, Source::Ss)
+    }
+
+    /// The packets of the last frame, drawn as sparks by the animator.
+    fn bursts(&self) -> Vec<Burst> {
+        match self {
+            Source::Pcap(collector) => collector.drain_bursts(),
+            _ => Vec::new(),
+        }
     }
 }
 
@@ -324,7 +334,7 @@ fn make_source(cfg: &Config) -> Result<Source, String> {
     if cfg.capture == "ss" {
         return Ok(Source::Ss);
     }
-    Err("pcap capture is not available in the Rust port yet; use --capture ss".to_owned())
+    Ok(Source::Pcap(PcapCollector::new(&cfg.iface, cfg.pcap_file.as_deref(), None)?))
 }
 
 /// Adapt the shared resolver to the `GeoLookup` trait of the flow table.
@@ -481,7 +491,7 @@ fn event_loop(cfg: &Config, terminal: &mut AppTerminal) -> Result<(), String> {
                 for event in events.drain(..) {
                     state.animator.handle_event(&event, frame_now);
                 }
-                spawn_pulses(&mut state, &[], frame_now);
+                spawn_pulses(&mut state, &source.bursts(), frame_now);
             }
             state.animator.prune(state.now);
             draw_frame(terminal, &mut map, &state)?;

@@ -9,9 +9,10 @@ use std::process::Command;
 use std::time::Instant;
 
 use tmap_core::flows::FlowTable;
-use tmap_core::{Config, Geo, GeoLookup};
+use tmap_core::{Burst, Config, Geo, GeoLookup};
 use tmap_geo::GeoResolver;
 use tmap_io::mock::MockCollector;
+use tmap_io::PcapCollector;
 use tmap_io::ss::parse_sockets;
 
 use crate::panels::empty_stats;
@@ -26,12 +27,14 @@ const SNAPSHOT_ROWS: usize = 24;
 enum Source {
     Mock(MockCollector),
     Ss,
+    Pcap(PcapCollector),
 }
 
 impl Source {
     fn rows(&self) -> Result<Vec<tmap_core::SocketRow>, String> {
         match self {
             Source::Mock(collector) => collector.poll(),
+            Source::Pcap(collector) => collector.poll(),
             Source::Ss => {
                 let output = Command::new("ss")
                     .args(["-H", "-p", "-n", "-t", "-u", "-i"])
@@ -48,12 +51,19 @@ impl Source {
     fn clock(&self, started: Instant) -> f64 {
         match self {
             Source::Mock(collector) => collector.current_time(),
-            Source::Ss => started.elapsed().as_secs_f64(),
+            Source::Ss | Source::Pcap(_) => started.elapsed().as_secs_f64(),
         }
     }
 
     fn sockets_only(&self) -> bool {
         matches!(self, Source::Ss)
+    }
+
+    fn bursts(&self) -> Vec<Burst> {
+        match self {
+            Source::Pcap(collector) => collector.drain_bursts(),
+            _ => Vec::new(),
+        }
     }
 }
 
@@ -64,7 +74,7 @@ fn make_source(cfg: &Config) -> Result<Source, String> {
     if cfg.capture == "ss" {
         return Ok(Source::Ss);
     }
-    Err("pcap capture is not available in the Rust port yet; use --capture ss".to_owned())
+    Ok(Source::Pcap(PcapCollector::new(&cfg.iface, cfg.pcap_file.as_deref(), None)?))
 }
 
 /// Find the place of this machine and return it with the search time.
@@ -165,8 +175,7 @@ pub fn snapshot(cfg: &Config, path: &Path, frames: usize) -> Result<(), String> 
             }
         }
         state.update(table.flows(), table.stats());
-        // The mock collector has no packet bursts; only live capture does.
-        spawn_pulses(&mut state, &[], now);
+        spawn_pulses(&mut state, &source.bursts(), now);
         state.now = now;
         state.animator.prune(state.now);
         frame = Some(render(&mut map, &state, state.now));
