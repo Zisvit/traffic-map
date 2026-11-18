@@ -1029,7 +1029,7 @@ def test_the_banner_of_the_root_speaks_of_the_sockets(monkeypatch):
     state = _State(Config())
     map_ = make_map(ANCHOR, 1)
     state.sockets_only = True
-    monkeypatch.setattr("trafficmap.ui._is_root", lambda: False)
+    monkeypatch.setattr("trafficmap.ui_collect._is_root", lambda: False)
     assert "no root: only your sockets" in _third_line_of_status(state, map_)
 
 
@@ -1038,7 +1038,7 @@ def test_the_banner_of_the_root_is_gone_with_the_packets(monkeypatch):
     state = _State(Config())
     map_ = make_map(ANCHOR, 1)
     state.sockets_only = False
-    monkeypatch.setattr("trafficmap.ui._is_root", lambda: False)
+    monkeypatch.setattr("trafficmap.ui_collect._is_root", lambda: False)
     assert "no root" not in _third_line_of_status(state, map_)
 
 
@@ -1053,7 +1053,7 @@ def test_the_banner_of_the_root_follows_the_collector(monkeypatch):
     """The warning appears when the capture falls back to the sockets."""
     state = _State(Config())
     map_ = make_map(ANCHOR, 1)
-    monkeypatch.setattr("trafficmap.ui._is_root", lambda: False)
+    monkeypatch.setattr("trafficmap.ui_collect._is_root", lambda: False)
 
     class _Collector:
         """A collector that reads the packets, and then the sockets."""
@@ -1078,7 +1078,7 @@ def test_the_warnings_stay_in_a_narrow_terminal(monkeypatch):
     """A long error does not push the warnings out of the status bar."""
     state = _State(Config())
     map_ = make_map(ANCHOR, 1)
-    monkeypatch.setattr("trafficmap.ui._is_root", lambda: False)
+    monkeypatch.setattr("trafficmap.ui_collect._is_root", lambda: False)
     state.sockets_only = True
     state.error = "capture needs privileges: run as root, or once: sudo setcap"
     state.error_label = "capture error"

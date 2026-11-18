@@ -11,6 +11,7 @@ from collections import Counter
 from typing import TYPE_CHECKING
 
 from trafficmap.flows import TOP_LIMIT, UNKNOWN_PROCESS, Flow, Stats
+from trafficmap.ui_collect import _is_root
 from trafficmap.ui_const import (
     HELP_LINES,
     HELP_PANEL_COLUMNS,
@@ -24,17 +25,6 @@ from trafficmap.ui_style import _C_DEFAULT, _C_PANEL, _C_WARNING
 
 if TYPE_CHECKING:  # pragma: no cover - annotation only, keeps ui import acyclic
     from trafficmap.ui import _State
-
-
-def _is_root() -> bool:
-    """Tell whether the program runs as root.
-
-    The lookup is late-bound so that the facade stays patchable: tests
-    replace ``trafficmap.ui._is_root`` and the status bar follows it.
-    """
-    from trafficmap import ui
-
-    return ui._is_root()
 
 
 def _empty_stats() -> Stats:

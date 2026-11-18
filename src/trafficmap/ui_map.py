@@ -38,7 +38,7 @@ from trafficmap.worldmap import (
     rasterize,
 )
 
-log = logging.getLogger(__name__)
+log = logging.getLogger("trafficmap")
 
 
 class _Map:

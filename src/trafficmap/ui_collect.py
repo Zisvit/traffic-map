@@ -27,7 +27,7 @@ from trafficmap.ui_const import (
     RETRY_STEP,
 )
 
-log = logging.getLogger(__name__)
+log = logging.getLogger("trafficmap")
 
 
 @dataclass(frozen=True, slots=True)

@@ -164,7 +164,7 @@ from trafficmap.ui_render import (
 
 __all__ = ["make_collector", "run", "snapshot"]
 
-log = logging.getLogger(__name__)
+log = logging.getLogger("trafficmap")
 
 
 class _State:
