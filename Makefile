@@ -32,4 +32,7 @@ rust-test:
 rust-parity: rust-build
 	$(PY) scripts/parity.py
 
-.PHONY: venv assets test lint check run snapshot rust-build rust-test rust-parity
+rust-snapshot-parity: rust-build
+	$(PY) scripts/parity_snapshot.py
+
+.PHONY: venv assets test lint check run snapshot rust-build rust-test rust-parity rust-snapshot-parity
