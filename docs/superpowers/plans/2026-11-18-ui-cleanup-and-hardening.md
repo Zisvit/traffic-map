@@ -171,7 +171,20 @@ Move the class `_Map` and the helpers `_load_places`, `_normalize_lon`, `_clamp_
 
 - [ ] **Step 2: Re-export from `ui.py`**
 
-Delete the moved code from `ui.py` and add `from trafficmap.ui_map import _Map` to its import block. All other modules keep referring to `_Map` through the `ui.py` façade.
+Delete the moved code from `ui.py` and add to its import block:
+
+```python
+from trafficmap.ui_map import (
+    _Map,
+    _clamp_lat,
+    _load_places,
+    _normalize_lon,
+    _sample_mask,
+    _shows_the_whole_world,
+)
+```
+
+The helpers are still used by `_edge_cell` in `ui.py` until Task 6 moves rendering; all other modules keep referring to `_Map` through the `ui.py` façade.
 
 - [ ] **Step 3: Verify and commit**
 
