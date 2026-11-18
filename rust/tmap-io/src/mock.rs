@@ -191,7 +191,7 @@ impl Collector for MockCollector {
 mod tests {
     use super::*;
 
-    const FIXTURE: &str = include_str!("../../../tests/fixtures/mock.jsonl");
+    const FIXTURE: &str = include_str!("../../testdata/mock.jsonl");
 
     #[test]
     fn the_ticks_are_read() {
@@ -339,7 +339,7 @@ mod tests {
     #[test]
     fn collector_advances_the_tick_and_repeats_the_last_one() {
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../tests/fixtures/mock.jsonl");
+            .join("../testdata/mock.jsonl");
         let collector = MockCollector::new(&path).unwrap();
         assert_eq!(collector.ticks(), 6);
         assert_eq!(collector.current_time(), 0.0);
@@ -358,7 +358,7 @@ mod tests {
     #[test]
     fn collector_is_usable_through_the_trait() {
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../tests/fixtures/mock.jsonl");
+            .join("../testdata/mock.jsonl");
         let mut collector = MockCollector::new(&path).unwrap();
         let trait_collector: &mut dyn Collector = &mut collector;
         let rows = trait_collector.poll().unwrap();
@@ -368,7 +368,7 @@ mod tests {
     #[test]
     fn a_missing_recording_is_an_error() {
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../tests/fixtures/does_not_exist.jsonl");
+            .join("../testdata/does_not_exist.jsonl");
         assert!(MockCollector::new(&path).is_err());
     }
 }

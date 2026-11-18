@@ -328,7 +328,7 @@ fn tokens_with_spans(line: &str) -> Vec<(&str, usize, usize)> {
 mod tests {
     use super::*;
 
-    const FIXTURE: &str = include_str!("../../../tests/fixtures/ss_tinup.txt");
+    const FIXTURE: &str = include_str!("../../testdata/ss_tinup.txt");
 
     const HEADER: &str =
         "Netid State      Recv-Q Send-Q     Local Address:Port     Peer Address:Port Process\n";

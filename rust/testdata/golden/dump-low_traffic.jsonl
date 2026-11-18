@@ -1,0 +1,10 @@
+{"type": "opened", "ip": "142.250.185.78", "port": 443, "proto": "tcp", "process": "chromium", "pid": 200, "tx": 2000, "rx": 9000, "dtx": 0, "drx": 0, "lat": 37.422, "lon": -122.085, "country": "US"}
+{"type": "opened", "ip": "13.107.42.14", "port": 443, "proto": "tcp", "process": "curl", "pid": 100, "tx": 8000, "rx": 1000, "dtx": 0, "drx": 0, "lat": 40.8618, "lon": -74.0587, "country": "US"}
+{"type": "updated", "ip": "142.250.185.78", "port": 443, "proto": "tcp", "process": "chromium", "pid": 200, "tx": 4000, "rx": 18000, "dtx": 2000, "drx": 9000, "lat": 37.422, "lon": -122.085, "country": "US"}
+{"type": "updated", "ip": "13.107.42.14", "port": 443, "proto": "tcp", "process": "curl", "pid": 100, "tx": 16000, "rx": 2000, "dtx": 8000, "drx": 1000, "lat": 40.8618, "lon": -74.0587, "country": "US"}
+{"type": "updated", "ip": "142.250.185.78", "port": 443, "proto": "tcp", "process": "chromium", "pid": 200, "tx": 6000, "rx": 27000, "dtx": 2000, "drx": 9000, "lat": 37.422, "lon": -122.085, "country": "US"}
+{"type": "updated", "ip": "13.107.42.14", "port": 443, "proto": "tcp", "process": "curl", "pid": 100, "tx": 24000, "rx": 3000, "dtx": 8000, "drx": 1000, "lat": 40.8618, "lon": -74.0587, "country": "US"}
+{"type": "updated", "ip": "142.250.185.78", "port": 443, "proto": "tcp", "process": "chromium", "pid": 200, "tx": 8000, "rx": 36000, "dtx": 2000, "drx": 9000, "lat": 37.422, "lon": -122.085, "country": "US"}
+{"type": "updated", "ip": "13.107.42.14", "port": 443, "proto": "tcp", "process": "curl", "pid": 100, "tx": 32000, "rx": 4000, "dtx": 8000, "drx": 1000, "lat": 40.8618, "lon": -74.0587, "country": "US"}
+{"type": "updated", "ip": "142.250.185.78", "port": 443, "proto": "tcp", "process": "chromium", "pid": 200, "tx": 10000, "rx": 45000, "dtx": 2000, "drx": 9000, "lat": 37.422, "lon": -122.085, "country": "US"}
+{"type": "updated", "ip": "13.107.42.14", "port": 443, "proto": "tcp", "process": "curl", "pid": 100, "tx": 40000, "rx": 5000, "dtx": 8000, "drx": 1000, "lat": 40.8618, "lon": -74.0587, "country": "US"}

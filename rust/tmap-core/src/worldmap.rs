@@ -588,7 +588,7 @@ mod tests {
 
     fn fixture() -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../tests/fixtures/land_sample.geojson")
+            .join("../testdata/land_sample.geojson")
     }
 
     fn sample() -> Value {
