@@ -126,6 +126,9 @@ Delete the moved definitions/functions from `ui.py` and add to its import block:
 ```python
 from trafficmap.ui_style import (
     _ASCII_GLYPHS,
+    _ASCII_UNKNOWN,
+    _BORDER_ASCII,
+    _BORDER_GLYPHS,
     _C_ANCHOR,
     _C_BORDER,
     _C_CITY,
@@ -138,7 +141,11 @@ from trafficmap.ui_style import (
     _C_PEER,
     _C_PULSE,
     _C_WARNING,
+    _IN_BY_STYLE,
+    _OUT_BY_STYLE,
+    _PALETTE,
     _PLAIN_BY_STYLE,
+    _Colour,
     _addstr,
     _attr,
     _init_colours,
