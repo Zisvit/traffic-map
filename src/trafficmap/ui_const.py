@@ -88,3 +88,11 @@ RETRY_MAX = 5.0
 #: Seconds without packets after which the rate of the packets is
 #: forgotten.
 PACKET_RATE_TTL = 2.0
+
+#: The units of the rates, in bytes per second.
+_RATE_UNITS = (
+    ("KB", 1_000.0),
+    ("MB", 1_000.0**2),
+    ("GB", 1_000.0**3),
+    ("TB", 1_000.0**4),
+)

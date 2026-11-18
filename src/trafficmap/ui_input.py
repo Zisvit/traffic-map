@@ -11,13 +11,10 @@ import curses
 from typing import TYPE_CHECKING, Callable
 
 from trafficmap.ui_const import (
-    MAX_ZOOM,
-    MIN_ZOOM,
     PAN_FRACTION,
     ZOOM_PRESETS,
     ZOOM_STEP,
 )
-from trafficmap.ui_style import _addstr
 
 if TYPE_CHECKING:  # pragma: no cover - annotation only, keeps ui import acyclic
     from trafficmap.ui import _State

@@ -22,7 +22,6 @@ from trafficmap.collector_ss import SocketRow, SsCollector
 from trafficmap.config import Config
 from trafficmap.flows import Flow, FlowEvent, FlowTable, Stats
 from trafficmap.ui_const import (
-    PACKET_RATE_TTL,
     RETRY_FIRST,
     RETRY_MAX,
     RETRY_STEP,

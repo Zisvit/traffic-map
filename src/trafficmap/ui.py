@@ -57,69 +57,20 @@ from __future__ import annotations
 
 import curses
 import logging
-import math
-import operator
-import os
 import queue
 import sys
 import threading
 import time
-from collections import Counter
-from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable
 
-from trafficmap.anim import (
-    STYLE_ANCHOR,
-    STYLE_COMET_HEAD,
-    STYLE_LAND,
-    STYLE_PEER,
-    STYLE_PULSE,
-    STYLE_PULSE_DIM,
-    STYLE_TRAIL_BRIGHT,
-    STYLE_TRAIL_DIM,
-    STYLE_TRAIL_MID,
-    Animator,
-)
-from trafficmap.braille import Canvas
-from trafficmap.collector_mock import MockCollector
-from trafficmap.collector_pcap import Burst, PcapCollector
-from trafficmap.collector_ss import SocketRow, SsCollector
+from trafficmap.anim import Animator
+from trafficmap.collector_pcap import Burst
 from trafficmap.config import Config
-from trafficmap.flows import (
-    TOP_LIMIT,
-    UNKNOWN_PROCESS,
-    Flow,
-    FlowEvent,
-    FlowTable,
-    Stats,
-)
+from trafficmap.flows import Flow, FlowEvent, FlowTable, Stats
 from trafficmap.geo import Geo, GeoResolver
-from trafficmap.places import (
-    COUNTRY_MIN_ZOOM,
-    Label,
-    Place,
-    layout_labels,
-    load_cities,
-    load_countries,
-)
-from trafficmap.projection import Viewport, project, unproject
-from trafficmap.worldmap import (
-    BORDER_CROSS,
-    BORDER_DOWN,
-    BORDER_HORIZONTAL,
-    BORDER_UP,
-    BORDER_VERTICAL,
-    border_cells,
-    coastline,
-    load_geojson,
-    load_land,
-    rasterize,
-)
 from trafficmap.ui_collect import (
     _CollectorThread,
     _FallbackCollector,
-    _ProcessLookup,
     _Sample,
     _clock_of,
     _drain_bursts,
@@ -143,7 +94,6 @@ from trafficmap.ui_const import (
     PAN_FRACTION,
     RETRY_FIRST,
     RETRY_MAX,
-    RETRY_STEP,
     SNAPSHOT_COLS,
     SNAPSHOT_ROWS,
     STATUS_ROWS,
@@ -190,18 +140,10 @@ from trafficmap.ui_map import (
     _shows_the_whole_world,
 )
 from trafficmap.ui_panels import (
-    _cut,
     _empty_stats,
     _filtered_stats,
-    _format_coords,
-    _format_packets,
     _format_rate,
-    _format_zoom,
-    _help_panel,
-    _join,
     _label_of,
-    _length,
-    _panel_lines,
     _status_lines,
     _top_panel,
 )
@@ -223,15 +165,6 @@ from trafficmap.ui_render import (
 __all__ = ["make_collector", "run", "snapshot"]
 
 log = logging.getLogger(__name__)
-
-
-#: The units of the rates, in bytes per second.
-_RATE_UNITS = (
-    ("KB", 1_000.0),
-    ("MB", 1_000.0**2),
-    ("GB", 1_000.0**3),
-    ("TB", 1_000.0**4),
-)
 
 
 class _State:

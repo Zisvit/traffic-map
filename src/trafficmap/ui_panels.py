@@ -17,6 +17,7 @@ from trafficmap.ui_const import (
     MIN_ZOOM,
     TOP_PANEL_COLUMNS,
     TOP_PANEL_ROWS,
+    _RATE_UNITS,
 )
 from trafficmap.ui_map import _Map
 from trafficmap.ui_style import _C_DEFAULT, _C_PANEL, _C_WARNING
@@ -24,21 +25,12 @@ from trafficmap.ui_style import _C_DEFAULT, _C_PANEL, _C_WARNING
 if TYPE_CHECKING:  # pragma: no cover - annotation only, keeps ui import acyclic
     from trafficmap.ui import _State
 
-#: The units of the rates, in bytes per second.
-_RATE_UNITS = (
-    ("KB", 1_000.0),
-    ("MB", 1_000.0**2),
-    ("GB", 1_000.0**3),
-    ("TB", 1_000.0**4),
-)
-
 
 def _is_root() -> bool:
     """Tell whether the program runs as root.
 
-    The body lives in :mod:`trafficmap.ui` (Task 7 moves it to the
-    collector module); looking it up at call time keeps the tests of the
-    status bar able to patch the facade.
+    The lookup is late-bound so that the facade stays patchable: tests
+    replace ``trafficmap.ui._is_root`` and the status bar follows it.
     """
     from trafficmap import ui
 
