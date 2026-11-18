@@ -23,4 +23,13 @@ run:
 snapshot:
 	$(PY) -m trafficmap --mock tests/fixtures/mock.jsonl --snapshot /tmp/tmap.txt --frames 30
 
-.PHONY: venv assets test lint check run snapshot
+rust-build:
+	cd rust && cargo build --workspace
+
+rust-test:
+	cd rust && cargo test --workspace
+
+rust-parity: rust-build
+	$(PY) scripts/parity.py
+
+.PHONY: venv assets test lint check run snapshot rust-build rust-test rust-parity
