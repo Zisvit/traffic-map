@@ -13,7 +13,7 @@ pub struct Cli {
     pub fps: u32,
     #[arg(long, default_value_t = 1000)]
     pub poll_ms: u64,
-    #[arg(long, default_value = "pcap")]
+    #[arg(long, default_value = "ss")]
     pub capture: String,
     #[arg(long, default_value = "")]
     pub iface: String,
@@ -54,7 +54,9 @@ impl Cli {
         if let Some(path) = &self.city_db {
             cfg.city_db = path.clone();
         }
-        cfg.asn_db = self.asn_db.clone();
+        if self.asn_db.is_some() {
+            cfg.asn_db = self.asn_db.clone();
+        }
         if let Some(path) = &self.land_geojson {
             cfg.land_geojson = path.clone();
         }
