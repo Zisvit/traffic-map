@@ -85,6 +85,13 @@ def main() -> None:
         path = great_circle(ANCHOR, remote, PATH_SAMPLES)
         state.animator.spawn("out", path, born)
 
+    # Guard the premise: a later change must not quietly shrink the
+    # scene or send two comets along the same route.
+    alive = [comet for comet in state.animator.comets if not comet.expired(FRAME_NOW)]
+    assert len(alive) == COMETS, f"{len(alive)} comets alive, expected {COMETS}"
+    routes = {tuple(comet.path) for comet in alive}
+    assert len(routes) == COMETS, f"{len(routes)} distinct routes, expected {COMETS}"
+
     # Fill the caches of the land, the coast, the borders and the places
     # before the timed loop, so that only the frame drawing is measured.
     _render(map_, state, FRAME_NOW, state.stats)
@@ -96,6 +103,7 @@ def main() -> None:
         samples.append((time.perf_counter() - start) * 1000.0)
 
     p95 = statistics.quantiles(samples, n=20, method="inclusive")[18]
+    print(f"scene: {len(alive)} comets, {FRAMES} frames")
     print(f"mean   : {statistics.mean(samples):.2f} ms")
     print(f"median : {statistics.median(samples):.2f} ms")
     print(f"p95    : {p95:.2f} ms")
