@@ -390,6 +390,25 @@ class TestMockCollector:
             MockCollector(tmp_path / "nope.jsonl")
 
 
+def test_low_traffic_still_draws_comets(tmp_path):
+    """Ordinary traffic must spawn comets with a visible tail."""
+    fixture = Path(__file__).parent / "fixtures" / "low_traffic.jsonl"
+    out = snapshot_path(tmp_path, "low_traffic.txt")
+    code = main(
+        [
+            "--mock", str(fixture),
+            "--snapshot", str(out),
+            "--frames", "4",
+            "--anchor", "52.37,4.90",
+            "--ascii",
+        ]
+    )
+    assert code == 0
+    text = out.read_text(encoding="utf-8")
+    assert "+" in text, "no comet head on the map"
+    assert "-" in text, "no comet tail on the map"
+
+
 def test_snapshot_draws_a_coast_not_a_filled_land(tmp_path):
     text = make_snapshot(tmp_path, "--ascii")
     map_text = "\n".join(text.splitlines()[:-3])
