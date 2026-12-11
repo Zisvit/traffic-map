@@ -1,129 +1,121 @@
-# tmap — traffic-map
+# traffic-map
 
-Живая карта сетевого трафика вашей машины прямо в терминале. Без браузера, без веб-сервера, без облака: всё считается локально из пакетов и сокетов.
+`traffic-map` (`tmap`) рисует сетевой трафик вашей машины на карте прямо в терминале: кто куда ходит, с какой скоростью, из какой страны и по какому процессу. Проект полезен, когда хочется быстро увидеть "что у меня сейчас в сети" без тяжёлого GUI.
 
-> Braille-карта мира + ваши соединения как дуги больших кругов. Зелёное — исходящий трафик, голубое — входящий.
+![Карта мира с трафиком](docs/images/world.png)
 
-## Что показывает
+## Что умеет
 
-- **Карта мира** (Natural Earth 110m) в Braille-графике (или ASCII fallback).
-- **Точка «я»** (локальная/внешняя геопозиция) и удалённые пиры.
-- **Кометы трафика** по дугам больших кругов: направление = исходящий/входящий.
-- **Искры пакетов** у пиров (видны даже UDP и короткие соединения).
-- **Статистика внизу**: ↑/↓ скорость, потоки, пиры, пакеты/с, страны, топ-процессы.
-- **GeoIP/ASN** (DB-IP Lite), границы/названия стран, города.
+- **Живая карта в терминале.** Braille/ASCII-рендеринг карты, потоки, подписи, панели и статус-бар.
+- **Два режима захвата.** `pcap` (через tshark, видны TCP/UDP/IPv6, короткие соединения, `pkt/s`) или `ss` fallback (без root, но с ограничениями).
+- **GeoIP + карта мира.** DB-IP Lite (city/asn) и Natural Earth (`land/borders/countries/cities`) через `make assets`.
+- **Интерактивный просмотр.** Зум, панорамирование, фильтр по процессу, панели busiest flows/help, pause.
+- **Режимы без TUI.** `--dump` пишет потоки JSONL в файл; `--snapshot` снимает текстовый кадр карты.
+- **Два стека.** Основной Python (`tmap`), плюс экспериментальный Rust TUI в `rust/trafficmap-tui` (phase 2).
 
-## Быстрый старт
-
-```bash
-cd ~/Projects/traffic-map
-make venv      # .venv + editable install
-make assets    # GeoIP DB-IP Lite + land/borders/countries/cities
-./venv/bin/tmap
-```
-
-Без прав на захват пакетов можно запустить режим сокетов:
+## Быстрый старт (Python)
 
 ```bash
-./venv/bin/tmap --capture ss
-```
-
-## Требования
-
-- **Linux**
-- **Python >= 3.11**
-- **tshark** (Wireshark) для режима `--capture pcap` (по умолчанию): `sudo apt install tshark`
-- **Права на захват**: root или одноразовый `setcap` на `dumpcap` (см. ниже)
-- **ss** (`iproute2`) для fallback/режима без прав
-- **~130 МБ GeoIP-данных** (`make assets`)
-- Терминал с Braille-глифами (U+2800); иначе `--ascii`
-
-## Установка
-
-```bash
+git clone https://github.com/Zisvit/traffic-map.git
+cd traffic-map
 make venv
-make assets
+make assets          # GeoIP + карта (нужен интернет)
+
+# Python package не установлен в venv как editable; запускайте так:
+PYTHONPATH=src ./.venv/bin/python -m trafficmap --ascii --capture ss
 ```
 
-`make assets` скачивает в `assets/`:
+Установить как команду `tmap`:
 
-| Файл | ~Размер | Назначение | Лицензия |
-|---|---:|---|---|
-| `dbip-city-lite.mmdb` | 121 MiB | DB-IP Lite City (страна/город/координаты) | CC BY 4.0 |
-| `dbip-asn-lite.mmdb` | 9 MiB | DB-IP Lite ASN | CC BY 4.0 |
-| `land.geojson` | 135 KB | Natural Earth 110m land | public domain |
-| `borders.geojson` | 333 KB | Natural Earth 110m borders | public domain |
-| `countries.geojson` | 820 KB | Natural Earth 110m countries/labels | public domain |
-| `cities.geojson` | 3.2 MiB | Natural Earth 50m populated places | public domain |
-
-> Важно: устанавливайте в editable-режиме (`make venv` / `pip install -e '.[dev]'`). Обычный `pip install .` ломает пути к `assets/` по умолчанию.
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e .
+make assets
+tmap --capture ss
+```
 
 ## Захват трафика
 
-Режим по умолчанию — `pcap` (tshark). Варианты прав:
+| Режим | Команда | Что видно | Права |
+|---|---|---|---|
+| `pcap` (по умолчанию) | `tmap --capture pcap` | пакеты TCP/UDP/IPv6, короткие соединения, искры, `pkt/s` | root или capabilities на `dumpcap` |
+| `ss` | `tmap --capture ss` | сокеты/объём TCP, без UDP-объёма | обычный пользователь (часть сокетов может быть скрыта) |
 
-```bash
-# одноразово дать dumpcap права на захват
-sudo setcap cap_net_raw,cap_net_admin=eip $(which dumpcap)
+Полезные опции: `--iface <name>`, `--verbose` (лог в stderr, не ломает экран), `--version`.
 
-# или запускать от root
-sudo ./venv/bin/tmap
-```
+## Управление в TUI
 
-Fallback без захвата пакетов:
-
-```bash
-./venv/bin/tmap --capture ss
-```
-
-## Запуск / опции
-
-```bash
-./venv/bin/tmap [OPTIONS]
-```
-
-Полезные опции (см. `tmap --help` и [docs/usage.md](docs/usage.md)):
-
-| Опция | Назначение |
+| Клавиша | Действие |
 |---|---|
-| `--ascii` | ASCII-рендер вместо Braille |
-| `--capture pcap|ss` | Источник данных (пакеты / сокеты) |
-| `--city-db/--asn-db/--land-geojson` | Явные пути к ассетам |
-| `--config` | Конфиг TOML |
+| `q` | выход |
+| `?` | помощь |
+| `t` | панель самых активных потоков |
+| `l` | подписи стран/городов |
+| `f` | фильтр по имени процесса (`Enter` применить, `Esc` отменить) |
+| `Space` | пауза |
+| `1/2/3/0` | масштаб мира/континента/страны/сброс |
+| `+/-` или колесо | зум |
+| стрелки | сдвиг карты |
+| `c` | центр на точку «я» |
 
-## Управление
+Статус-бар показывает скорости `↑/↓`, flows/peers/local/unknown, топ потоков, состояние capture, anchor/zoom/filter/paused.
 
-- `q` — выход
-- `?` — help
+## Режимы без терминала
 
-(Подробности в [docs/usage.md](docs/usage.md).)
+```bash
+# JSONL дамп потоков
+PYTHONPATH=src ./.venv/bin/python -m trafficmap --dump /tmp/flows.jsonl --capture ss
 
-## Makefile
+# Текстовый снимок карты
+PYTHONPATH=src ./.venv/bin/python -m trafficmap --snapshot /tmp/frame.txt --frames 30 --capture ss
+```
 
-| Цель | Действие |
-|---|---|
-| `make venv` | создать `.venv` и установить пакет (editable) |
-| `make assets` | скачать GeoIP/карты/границы/подписи |
-| `make test` | pytest |
-| `make lint` | compileall |
+## Ассеты и конфиг
+
+- Ассеты: `assets/` (или `~/.local/share/trafficmap/`) — `dbip-city.mmdb`, `dbip-asn.mmdb`, `land.geojson`, `borders.geojson`, `countries.geojson`, `cities.geojson`.
+- Конфиг: `~/.config/trafficmap/config`.
+- Логи/диагностика: `--verbose`.
+
+## Rust TUI (экспериментально)
+
+```bash
+cd rust
+cargo run -p trafficmap-tui --bin tmap-tui
+```
+
+CLI-дамп:
+
+```bash
+cargo run -p trafficmap-cli -- --help
+```
 
 ## Структура
 
 ```text
-assets/      # GeoIP/GeoJSON (скачиваются)
-docs/        # usage notes
-rust/        # экспериментальная Rust-часть
-scripts/     # загрузка ассетов и утилиты
-src/trafficmap/  # основной Python-пакет
-tests/
+.
+├── src/trafficmap/          # Python: collector/geo/render/ui/dump/config
+├── rust/                    # Rust workspace: trafficmap-core/cli/tui
+├── docs/                    # usage, performance, specs/plans
+├── scripts/                 # fetch_assets, benchmark, parity
+├── tests/                   # pytest
+├── trafficmap.service       # systemd unit
+└── trafficmap-dump.service
 ```
 
-## Диагностика
+## Проверка
 
-- Нет Braille-шрифта → `--ascii`.
-- `city database not found` → выполните `make assets` или передайте `--city-db`.
-- Нет пакетов/прав → используйте `--capture ss` или настройте `setcap` для `dumpcap`.
+```bash
+make test
+make lint
+```
+
+## Ограничения
+
+- Для `pcap` нужны права на захват (`root` или `setcap` на `dumpcap`).
+- В режиме `ss` видимость ограничена сокетами/правами пользователя и не показывает пакетную картину полностью.
+- GeoIP зависит от локальных баз/ассетов.
 
 ## Лицензия
 
-MIT (см. [LICENSE](LICENSE)). Данные GeoIP/Natural Earth — по лицензиям источников (см. таблицу выше).
+MIT — см. [LICENSE](LICENSE).
