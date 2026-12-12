@@ -4,45 +4,53 @@
 
 ![Карта мира с трафиком](docs/images/world.png)
 
+> **Основная версия теперь Rust.** Python-реализация сохранена в `src/trafficmap/` как legacy.
+
 ## Что умеет
 
 - **Живая карта в терминале.** Braille/ASCII-рендеринг карты, потоки, подписи, панели и статус-бар.
-- **Два режима захвата.** `pcap` (через tshark, видны TCP/UDP/IPv6, короткие соединения, `pkt/s`) или `ss` fallback (без root, но с ограничениями).
-- **GeoIP + карта мира.** DB-IP Lite (city/asn) и Natural Earth (`land/borders/countries/cities`) через `make assets`.
+- **Два режима захвата.** `pcap` (через tshark/dumpcap, видны TCP/UDP/IPv6, короткие соединения, `pkt/s`) или `ss` fallback (без root, но с ограничениями).
+- **GeoIP + карта мира.** DB-IP Lite (city/asn) и Natural Earth (`land/borders/countries/cities`).
 - **Интерактивный просмотр.** Зум, панорамирование, фильтр по процессу, панели busiest flows/help, pause.
-- **Режимы без TUI.** `--dump` пишет потоки JSONL в файл; `--snapshot` снимает текстовый кадр карты.
-- **Два стека.** Основной Python (`tmap`), плюс экспериментальный Rust TUI в `rust/trafficmap-tui` (phase 2).
+- **Режимы без TUI.** дамп потоков JSONL и текстовый snapshot.
+- **Rust workspace.** `tmap-tui` (TUI), `tmap-dump` (CLI dump), `tmap-bench` (benchmark), core/geo/io crates.
 
-## Быстрый старт (Python)
+## Быстрый старт (Rust, основной)
 
 ```bash
 git clone https://github.com/Zisvit/traffic-map.git
 cd traffic-map
-make venv
-make assets          # GeoIP + карта (нужен интернет)
 
-# Python package не установлен в venv как editable; запускайте так:
-PYTHONPATH=src ./.venv/bin/python -m trafficmap --ascii --capture ss
+# сборка
+cargo build --release
+
+# TUI
+cargo run -p tmap-tui --bin tmap-tui
+
+# или готовые бинарники после сборки
+./target/release/tmap-tui
 ```
 
-Установить как команду `tmap`:
+CLI-дамп:
 
 ```bash
-python3 -m venv .venv
-. .venv/bin/activate
-pip install -e .
-make assets
-tmap --capture ss
+cargo run -p tmap-dump -- --help
+```
+
+Бенчмарк:
+
+```bash
+cargo run -p tmap-bench -- --help
 ```
 
 ## Захват трафика
 
-| Режим | Команда | Что видно | Права |
-|---|---|---|---|
-| `pcap` (по умолчанию) | `tmap --capture pcap` | пакеты TCP/UDP/IPv6, короткие соединения, искры, `pkt/s` | root или capabilities на `dumpcap` |
-| `ss` | `tmap --capture ss` | сокеты/объём TCP, без UDP-объёма | обычный пользователь (часть сокетов может быть скрыта) |
+| Режим | Что видно | Права |
+|---|---|---|
+| `pcap` | пакеты TCP/UDP/IPv6, короткие соединения, искры, `pkt/s` | root или capabilities на `dumpcap` |
+| `ss` | сокеты/объём TCP, без UDP-объёма | обычный пользователь (часть сокетов может быть скрыта) |
 
-Полезные опции: `--iface <name>`, `--verbose` (лог в stderr, не ломает экран), `--version`.
+Полезные опции (см. `--help` у бинарника): `--capture`, `--iface`, `--verbose`, `--dump`, `--snapshot`.
 
 ## Управление в TUI
 
@@ -59,63 +67,48 @@ tmap --capture ss
 | стрелки | сдвиг карты |
 | `c` | центр на точку «я» |
 
-Статус-бар показывает скорости `↑/↓`, flows/peers/local/unknown, топ потоков, состояние capture, anchor/zoom/filter/paused.
-
-## Режимы без терминала
-
-```bash
-# JSONL дамп потоков
-PYTHONPATH=src ./.venv/bin/python -m trafficmap --dump /tmp/flows.jsonl --capture ss
-
-# Текстовый снимок карты
-PYTHONPATH=src ./.venv/bin/python -m trafficmap --snapshot /tmp/frame.txt --frames 30 --capture ss
-```
-
 ## Ассеты и конфиг
 
 - Ассеты: `assets/` (или `~/.local/share/trafficmap/`) — `dbip-city.mmdb`, `dbip-asn.mmdb`, `land.geojson`, `borders.geojson`, `countries.geojson`, `cities.geojson`.
+- Получить ассеты (скрипт из репозитория): `make assets` (нужен интернет; Python-скрипты в `scripts/`).
 - Конфиг: `~/.config/trafficmap/config`.
 - Логи/диагностика: `--verbose`.
-
-## Rust TUI (экспериментально)
-
-```bash
-cd rust
-cargo run -p trafficmap-tui --bin tmap-tui
-```
-
-CLI-дамп:
-
-```bash
-cargo run -p trafficmap-cli -- --help
-```
 
 ## Структура
 
 ```text
 .
-├── src/trafficmap/          # Python: collector/geo/render/ui/dump/config
-├── rust/                    # Rust workspace: trafficmap-core/cli/tui
-├── docs/                    # usage, performance, specs/plans
-├── scripts/                 # fetch_assets, benchmark, parity
-├── tests/                   # pytest
-├── trafficmap.service       # systemd unit
-└── trafficmap-dump.service
+├── Cargo.toml              # Rust workspace (основной)
+├── rust/
+│   ├── tmap-core/          # модель, braille, projection, worldmap, flows
+│   ├── tmap-geo/           # GeoIP/ASN/public IP
+│   ├── tmap-io/            # pcap/ss/mock collectors
+│   ├── tmap-tui/           # терминальный UI (tmap-tui)
+│   ├── tmap-dump/          # CLI дамп (tmap-dump)
+│   ├── tmap-bench/         # benchmark
+│   └── testdata/           # fixtures/golden
+├── src/trafficmap/         # legacy Python-реализация
+├── scripts/                # загрузка ассетов
+├── assets/                 # локальные geo-ассеты (gitignored)
+└── docs/                   # скриншоты/usage
 ```
 
 ## Проверка
 
 ```bash
-make test
-make lint
+cargo test
 ```
 
-## Ограничения
+## Legacy Python
 
-- Для `pcap` нужны права на захват (`root` или `setcap` на `dumpcap`).
-- В режиме `ss` видимость ограничена сокетами/правами пользователя и не показывает пакетную картину полностью.
-- GeoIP зависит от локальных баз/ассетов.
+Python-версия сохранена для справки:
+
+```bash
+make venv
+make assets
+PYTHONPATH=src ./.venv/bin/python -m trafficmap --ascii --capture ss
+```
 
 ## Лицензия
 
-MIT — см. [LICENSE](LICENSE).
+MIT

@@ -10,3 +10,7 @@ assets/borders.geojson
 assets/countries.geojson
 assets/cities.geojson
 .pytest_cache/
+
+# Rust
+/target
+/rust/target
